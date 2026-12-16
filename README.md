@@ -10,14 +10,14 @@ The keys stay in your [OneCLI](https://onecli.sh) vault. The plugin holds one th
 ## What you need
 
 - A OneCLI account, on [OneCLI Cloud](https://onecli.sh) or a OneCLI you run yourself.
-- A vault with at least one service: an API key or an app connection.
+- A vault with at least one API key service. This version is tested with API key services. LLM key services are not supported yet.
 - An agent session for that vault.
 
 ## Set up
 
 1. In OneCLI, open the vault and start an agent session. Choose the services it may use and how long it runs.
 2. Copy the session's token. It starts with `oc_agent_` and is shown once.
-3. In Dify, open **Plugins**, find **OneCLI**, and choose **Authorize**.
+3. In Dify, open the **OneCLI** plugin (under **Integrations**, then **Tool Plugin**, on Dify Cloud) and choose **API Key Authorization Configuration**.
 4. Paste the token into **Agent session token**.
 5. Leave **OneCLI API address** empty for OneCLI Cloud. Set it only when you run OneCLI yourself, for example `https://onecli.example.com`.
 
@@ -63,6 +63,7 @@ When a call is refused, the tool says why. A refusal by the gateway comes back a
 Read this before you connect a vault.
 
 - **The agent can use every service the session was given.** Give a session only the services the app needs, and a short end date.
+- **Dify shares the session with the whole workspace by default.** Change **Who can use** when you save the token if that is too wide.
 - **Whoever can edit the Dify workspace can use the session.** The token is stored by Dify as a secret credential. It is not a key, and it stops working when the session ends or runs out, and while it is paused.
 - **An API can send a key back.** A few APIs repeat the request's headers in their answer. Such an answer reaches the model with the key in it. The plugin removes OneCLI tokens from answers. It cannot recognise your API keys.
 - **Answers go to your model provider.** What an API returns is passed to the model your Dify app uses.
