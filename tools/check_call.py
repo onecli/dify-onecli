@@ -5,7 +5,7 @@ from dify_plugin import Tool
 from dify_plugin.entities.tool import ToolInvokeMessage
 from onecli import OneCLIError
 
-from onecli_gateway import METHODS, SetupError, explain, open_session, read_settings, redact
+from onecli_gateway import METHODS, SetupError, explain, open_session, read_settings, redact, stop_if_session_stopped
 
 
 class CheckCallTool(Tool):
@@ -27,6 +27,7 @@ class CheckCallTool(Tool):
             yield self.create_text_message(str(error))
             return
         except OneCLIError as error:
+            stop_if_session_stopped(error, settings)
             yield self.create_text_message(explain(error, settings))
             return
 

@@ -8,7 +8,7 @@ import pytest
 from dify_plugin.errors.tool import ToolProviderCredentialValidationError
 
 import onecli_gateway
-from onecli_gateway import CallError, SetupError, parse_headers, read_settings, redact, send
+from onecli_gateway import CallError, SessionStopped, SetupError, parse_headers, read_settings, redact, send
 from provider.onecli import OnecliProvider
 from tests.conftest import SERVED_HOST, TOKEN, VAULT_KEY, first_text, text_of
 from tools.call_api import CallApiTool
@@ -142,24 +142,31 @@ def test_the_apis_own_error_is_not_called_a_gateway_refusal(fake):
     assert "gateway refused" not in first_text(messages)
 
 
-@pytest.mark.parametrize(
-    ("mode", "expected"),
-    [
-        ("paused", "is paused"),
-        ("over", "has ended or run out"),
-        ("unknown", "did not accept the session token"),
-    ],
+ALL_TOOLS = (
+    (CallApiTool, {"method": "GET", "url": f"https://{SERVED_HOST}/v1/items"}),
+    (ListServicesTool, {}),
+    (CheckCallTool, {"method": "GET", "url": f"https://{SERVED_HOST}/v1/items"}),
 )
-def test_session_that_no_longer_works_says_why(fake, mode, expected):
+
+
+@pytest.mark.parametrize(("mode", "expected"), [("paused", "is paused"), ("over", "has ended or run out")])
+def test_ended_or_paused_session_fails_the_step_and_says_why(fake, mode, expected):
     fake.mode = mode
 
-    for tool, parameters in (
-        (CallApiTool, {"method": "GET", "url": f"https://{SERVED_HOST}/v1/items"}),
-        (ListServicesTool, {}),
-        (CheckCallTool, {"method": "GET", "url": f"https://{SERVED_HOST}/v1/items"}),
-    ):
+    for tool, parameters in ALL_TOOLS:
+        with pytest.raises(SessionStopped, match=expected) as raised:
+            run(tool, fake.credentials, **parameters)
+        assert TOKEN not in str(raised.value), tool.__name__
+        assert raised.value.__cause__ is None and raised.value.__suppress_context__  # no token-bearing chain
+    assert fake.gateway_calls == []
+
+
+def test_token_onecli_does_not_know_is_an_answer_not_a_failure(fake):
+    fake.mode = "unknown"
+
+    for tool, parameters in ALL_TOOLS:
         messages = run(tool, fake.credentials, **parameters)
-        assert expected in first_text(messages), tool.__name__
+        assert "did not accept the session token" in first_text(messages), tool.__name__
         assert TOKEN not in text_of(messages)
     assert fake.gateway_calls == []
 

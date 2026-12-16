@@ -41,6 +41,14 @@ class CallError(Exception):
     """The call was not sent, or got no answer. The message is safe to show."""
 
 
+class SessionStopped(Exception):
+    """The agent session has ended or is paused, so no tool can work. The message is safe to show.
+
+    The tools let this one through, so the step fails in Dify instead of
+    returning the reason as if it were an answer.
+    """
+
+
 @dataclass(frozen=True)
 class Settings:
     token: str
@@ -82,13 +90,19 @@ def open_session(settings: Settings):
         raise SetupError(explain(error, settings)) from None
 
 
+def stop_if_session_stopped(error: OneCLIError, settings: Settings) -> None:
+    """Raise SessionStopped when OneCLI says the session has ended or is paused."""
+    if isinstance(error, OneCLIApiError) and error.code in ("session_paused", "session_over"):
+        raise SessionStopped(explain(error, settings)) from None
+
+
 def explain(error: OneCLIError, settings: Settings) -> str:
     """A OneCLI error as one plain sentence, with no token in it."""
     if isinstance(error, OneCLIApiError):
         if error.code == "session_paused":
             return (
-                "This agent session is paused. The same token works again once a person "
-                "turns it back on in OneCLI. Do not start a new session."
+                "This agent session is paused: what started it cannot use its vault right now. "
+                "The same token works again once a person restores that in OneCLI. Do not start a new session."
             )
         if error.code == "session_over":
             return "This agent session has ended or run out. Ask a person to start a new one in OneCLI."
@@ -169,6 +183,7 @@ def send(
         try:
             base_url = me.sandbox().base_url(host)
         except OneCLIError as error:
+            stop_if_session_stopped(error, settings)
             raise CallError(explain(error, settings)) from None
 
     sent = dict(headers or {})

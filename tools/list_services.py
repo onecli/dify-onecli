@@ -5,7 +5,7 @@ from dify_plugin import Tool
 from dify_plugin.entities.tool import ToolInvokeMessage
 from onecli import OneCLIError
 
-from onecli_gateway import SetupError, explain, open_session, read_settings
+from onecli_gateway import SetupError, explain, open_session, read_settings, stop_if_session_stopped
 
 MOST = 200
 
@@ -25,6 +25,7 @@ class ListServicesTool(Tool):
             yield self.create_text_message(str(error))
             return
         except OneCLIError as error:
+            stop_if_session_stopped(error, settings)
             yield self.create_text_message(explain(error, settings))
             return
 

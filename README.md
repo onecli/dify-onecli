@@ -49,13 +49,13 @@ Leave the credential out. `Authorization`, `Proxy-Authorization`, `Cookie` and `
 
 A call works only for a host that one of the session's services serves. Any other host is refused by the gateway, with a link where a person can add the service. So the vault, not the prompt, decides where an agent's calls can go.
 
-When a call is refused, the tool says why:
+When a call is refused, the tool says why. A refusal by the gateway comes back as the tool's answer, so an agent can read it and react. A session that has ended or is paused fails the step, in a workflow too.
 
 | The tool says | What to do |
 | --- | --- |
 | `no_service` | The vault has nothing for this host. A person adds the service in OneCLI. |
 | `not_in_session` | The vault has the service, and the session was not given it. A person adds it on the session's page. |
-| The session is paused | Turn it back on in OneCLI. The same token works again. |
+| The session is paused | What started the session, for example a machine, was paused or taken off the vault. Restore that in OneCLI. The same token works again. |
 | The session has ended or run out | Start a new session and paste its token in Dify. |
 
 ## Security
@@ -63,7 +63,7 @@ When a call is refused, the tool says why:
 Read this before you connect a vault.
 
 - **The agent can use every service the session was given.** Give a session only the services the app needs, and a short end date.
-- **Whoever can edit the Dify workspace can use the session.** The token is stored by Dify as a secret credential. It is not a key, and it stops working when the session ends, runs out or is paused.
+- **Whoever can edit the Dify workspace can use the session.** The token is stored by Dify as a secret credential. It is not a key, and it stops working when the session ends or runs out, and while it is paused.
 - **An API can send a key back.** A few APIs repeat the request's headers in their answer. Such an answer reaches the model with the key in it. The plugin removes OneCLI tokens from answers. It cannot recognise your API keys.
 - **Answers go to your model provider.** What an API returns is passed to the model your Dify app uses.
 - **Requests are limited.** HTTPS only, a 30 second timeout, a request body of 1 MB at most, and redirects are not followed.
