@@ -1,0 +1,51 @@
+identity:
+  name: check_call
+  author: onecli
+  label:
+    en_US: Check a call
+description:
+  human:
+    en_US: Ask what OneCLI would decide for one call, without sending it.
+  llm: Asks OneCLI what it would decide for one API call, without sending anything. The decision is allowed, blocked, needs_approval, no_service, destination_refused or unknown. Use it before a call that writes or deletes.
+parameters:
+  - name: method
+    type: select
+    required: true
+    default: GET
+    label:
+      en_US: Method
+    human_description:
+      en_US: The HTTP method.
+    llm_description: The HTTP method of the call to check.
+    form: llm
+    options:
+      - value: GET
+        label:
+          en_US: GET
+      - value: POST
+        label:
+          en_US: POST
+      - value: PUT
+        label:
+          en_US: PUT
+      - value: PATCH
+        label:
+          en_US: PATCH
+      - value: DELETE
+        label:
+          en_US: DELETE
+      - value: HEAD
+        label:
+          en_US: HEAD
+  - name: url
+    type: string
+    required: true
+    label:
+      en_US: Address
+    human_description:
+      en_US: The full address, starting with https://.
+    llm_description: The full address of the call to check, starting with https://.
+    form: llm
+extra:
+  python:
+    source: tools/check_call.py

@@ -1,0 +1,13 @@
+identity:
+  name: list_services
+  author: onecli
+  label:
+    en_US: List services
+description:
+  human:
+    en_US: Show the services this agent session may use, and the hosts each one serves.
+  llm: Lists the services this OneCLI agent session may use, with the hosts each serves, what it allows and whether it is working. Never returns a key. Call it before call_api to learn which hosts will work.
+parameters: []
+extra:
+  python:
+    source: tools/list_services.py

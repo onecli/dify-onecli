@@ -1,0 +1,37 @@
+identity:
+  author: onecli
+  name: onecli
+  label:
+    en_US: OneCLI
+  description:
+    en_US: Call APIs through the OneCLI gateway, which adds the key from your vault. The agent never holds the key.
+  icon: icon.svg
+  tags:
+    - utilities
+credentials_for_provider:
+  session_token:
+    type: secret-input
+    required: true
+    label:
+      en_US: Agent session token
+    placeholder:
+      en_US: oc_agent_...
+    help:
+      en_US: Start an agent session in OneCLI, choose the services it may use, and paste its token here. The token is not a key. It works only for those services, until the session ends.
+    url: https://onecli.sh/docs
+  api_url:
+    type: text-input
+    required: false
+    label:
+      en_US: OneCLI API address
+    placeholder:
+      en_US: https://api.onecli.sh
+    help:
+      en_US: Leave empty for OneCLI Cloud. Set it only when you run OneCLI yourself.
+tools:
+  - tools/call_api.yaml
+  - tools/list_services.yaml
+  - tools/check_call.yaml
+extra:
+  python:
+    source: provider/onecli.py

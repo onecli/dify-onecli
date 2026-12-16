@@ -1,0 +1,78 @@
+identity:
+  name: call_api
+  author: onecli
+  label:
+    en_US: Call an API
+description:
+  human:
+    en_US: Send one HTTPS request to an API. The OneCLI gateway adds the key from your vault.
+  llm: Sends one HTTPS request to an API through the OneCLI gateway, which adds the credential from the vault. Do not add an Authorization header or an API key yourself. Works only for hosts of the services this agent session was given. Use list_services to see them. Returns the status and the response body.
+parameters:
+  - name: method
+    type: select
+    required: true
+    default: GET
+    label:
+      en_US: Method
+    human_description:
+      en_US: The HTTP method.
+    llm_description: The HTTP method.
+    form: llm
+    options:
+      - value: GET
+        label:
+          en_US: GET
+      - value: POST
+        label:
+          en_US: POST
+      - value: PUT
+        label:
+          en_US: PUT
+      - value: PATCH
+        label:
+          en_US: PATCH
+      - value: DELETE
+        label:
+          en_US: DELETE
+      - value: HEAD
+        label:
+          en_US: HEAD
+  - name: url
+    type: string
+    required: true
+    label:
+      en_US: Address
+    human_description:
+      en_US: The full address, starting with https://.
+    llm_description: The full address of the API call, starting with https://, with any query string.
+    form: llm
+  - name: headers
+    type: string
+    required: false
+    label:
+      en_US: Headers
+    human_description:
+      en_US: 'Extra headers as a JSON object, for example {"Accept": "application/json"}. Leave the credential out.'
+    llm_description: 'Extra request headers as a JSON object, for example {"Content-Type": "application/json"}. Never include Authorization or an API key.'
+    form: llm
+  - name: body
+    type: string
+    required: false
+    label:
+      en_US: Body
+    human_description:
+      en_US: The request body, as text.
+    llm_description: The request body as text, for example a JSON document. Leave empty for GET.
+    form: llm
+  - name: service_id
+    type: string
+    required: false
+    label:
+      en_US: Service
+    human_description:
+      en_US: The id of one service, when more than one serves this host.
+    llm_description: The id of the service to use. Set it only after the gateway answered multiple_services.
+    form: llm
+extra:
+  python:
+    source: tools/call_api.py
