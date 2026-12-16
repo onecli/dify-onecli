@@ -10,7 +10,7 @@ The keys stay in your [OneCLI](https://onecli.sh) vault. The plugin holds one th
 ## What you need
 
 - A OneCLI account, on [OneCLI Cloud](https://onecli.sh) or a OneCLI you run yourself.
-- A vault with at least one API key service. This version is tested with API key services. LLM key services are not supported yet.
+- A vault with at least one service: an API key or an app connection.
 - An agent session for that vault.
 
 ## Set up
