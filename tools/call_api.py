@@ -26,8 +26,11 @@ class CallApiTool(Tool):
 
         lines = [f"Status: {result.status}"]
         if result.refusal:
+            # The refusal already says what the gateway's body says. The body
+            # itself is still in the `body` variable.
             lines.append(result.refusal)
-        lines.append(result.body)
+        else:
+            lines.append(result.body)
         if result.truncated:
             lines.append("[The answer was cut after 100,000 bytes.]")
         yield self.create_text_message("\n".join(lines))

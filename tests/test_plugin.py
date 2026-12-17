@@ -131,7 +131,9 @@ def test_host_with_no_service_names_the_refusal_and_the_fix(fake):
     text = first_text(messages)
     assert variables(messages)["status"] == 403
     assert "refused the call (no_service)" in text
-    assert text.count("http://localhost:10254/v/vault_1?add=other") >= 1
+    assert text.count("http://localhost:10254/v/vault_1?add=other") == 1  # said once, not repeated from the body
+    assert '"error"' not in text  # the gateway's raw body is not printed after its sentence
+    assert "no_service" in variables(messages)["body"]  # and is still in the body variable
     assert "A person can fix this here" not in text  # the gateway's message already has the link
 
 

@@ -4,7 +4,7 @@ Let a Dify agent or workflow call your APIs without holding their keys.
 
 The keys stay in your [OneCLI](https://onecli.sh) vault. The plugin holds one thing, the token of an agent session. Each call goes through the OneCLI gateway, which adds the right key on the way out. You choose which services the session may use and when it ends, and you can pause or end it at any time.
 
-- Source: https://github.com/onecli/dify-onecli
+- Source: https://github.com/onecli/onecli-dify
 - Contact: support@onecli.sh
 
 ## What you need

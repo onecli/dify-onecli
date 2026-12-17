@@ -1,8 +1,8 @@
-version: 0.1.0
+version: 0.1.1
 type: plugin
 author: onecli
 name: onecli
-repo: https://github.com/onecli/dify-onecli
+repo: https://github.com/onecli/onecli-dify
 contact: support@onecli.sh
 label:
   en_US: OneCLI
